@@ -268,6 +268,21 @@
     var p = iso.split('-');
     return p[2] + '/' + p[1] + '/' + p[0].slice(2);
   }
+  var MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  // Rotulos do eixo x das series de pesquisa: so o primeiro dado de cada trimestre,
+  // em mes/ano (ex.: jan/25). Evita rotulos diarios amontoados e sem significado.
+  function eixoTrimestres(datas) {
+    var inicio = [], tri = [], rot = [], prox = -1;
+    for (var i = 0; i < datas.length; i++) {
+      var p = datas[i].split('-');
+      var t = (+p[0]) * 4 + Math.floor((+p[1] - 1) / 3);
+      inicio[i] = t > prox;
+      if (t > prox) { prox = t; }
+      tri[i] = t;
+      rot[i] = MESES[+p[1] - 1] + '/' + p[0].slice(2);
+    }
+    return { inicio: inicio, tri: tri, rot: rot };
+  }
   function unidLabel(ind) { return UNID[ind] === 'R$/US$' ? 'R$/US$' : 'p.p.'; }
 
   document.getElementById('coleta').textContent = dataBR(D.meta.coletado_em.slice(0, 10));
@@ -542,6 +557,7 @@
         borderColor: '#e8eef5', borderDash: [5, 4], borderWidth: 1.1, pointRadius: 0, fill: false
       });
     }
+    var eixo = eixoTrimestres(e.datas);
     var cfg = {
       type: 'line',
       data: { labels: e.datas.map(dataCurta), datasets: datasets },
@@ -550,10 +566,22 @@
         plugins: {
           legend: { display: true, labels: { boxWidth: 10, boxHeight: 2, color: '#93a2b1', font: { size: 10 } } },
           tooltip: Object.assign({}, tooltip, {
-            callbacks: { label: function (c) { return ' ' + c.dataset.label + ': ' + valor(c.parsed.y, ind); } }
+            callbacks: {
+              title: function (itens) { return itens.length ? dataBR(e.datas[itens[0].dataIndex]) : ''; },
+              label: function (c) { return ' ' + c.dataset.label + ': ' + valor(c.parsed.y, ind); }
+            }
           })
         },
-        scales: baseScales({ x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 8 } } })
+        scales: baseScales({ x: { grid: { display: false }, ticks: {
+          maxRotation: 0, autoSkip: false,
+          callback: function (value, index) {
+            if (!eixo.inicio[index]) { return ''; }
+            var larg = (this && this.width) || 600;
+            var passo = larg < 430 ? 2 : 1;
+            if (passo > 1 && (eixo.tri[index] - eixo.tri[0]) % passo !== 0) { return ''; }
+            return eixo.rot[index];
+          }
+        } } })
       }
     };
     if (!chart2026) { chart2026 = new Chart(document.getElementById('c-2026'), cfg); }
