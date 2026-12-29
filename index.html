@@ -282,7 +282,7 @@
       cards.push({
         label: ind + ' — erro médio absoluto no início do ano',
         valor: UNID[ind] === 'R$/US$' ? 'R$ ' + num(r.mae_inicio) : num(r.mae_inicio) + ' p.p.',
-        det: 'mediana do erro absoluto: ' + (UNID[ind] === 'R$/US$' ? 'R$ ' : '') + num(r.mediana_abs_inicio) + ' ' + unidLabel(ind) + ' · ' + r.anos + ' anos'
+        det: 'mediana do erro absoluto: ' + (UNID[ind] === 'R$/US$' ? 'R$ ' + num(r.mediana_abs_inicio) : num(r.mediana_abs_inicio) + ' p.p.') + ' · ' + r.anos + ' anos'
       });
     });
     var ipca = D.resumo.IPCA;
@@ -401,7 +401,7 @@
     var linhas = [12, 9, 6, 3, 1, 0].map(function (m) {
       var p = d.filter(function (x) { return x.meses === m; })[0];
       if (!p) return '';
-      return '<tr><td>' + (m === 0 ? 'dezembro' : m + ' meses') + '</td>' +
+      return '<tr><td>' + (m === 0 ? 'dezembro' : m === 1 ? '1 mês' : m + ' meses') + '</td>' +
         '<td>' + num(p.mae) + '</td><td>' + erroCurto(p.vies, ind) + '</td>' +
         '<td>' + num(p.rmse) + '</td><td>' + p.n + '</td></tr>';
     }).join('');
