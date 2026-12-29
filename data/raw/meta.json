@@ -1,0 +1,53 @@
+{
+  "coletado_em": "2026-12-29T23:34:20Z",
+  "fontes": [
+    {
+      "arquivo": "data/raw/focus_ipca.json",
+      "url": "https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais?%24filter=Indicador%20eq%20%27IPCA%27%20and%20DataReferencia%20le%20%272026%27%20and%20Data%20ge%20%272000-01-01%27&%24select=Data%2CDataReferencia%2CMediana%2CMedia%2CMinimo%2CMaximo%2CnumeroRespondentes%2CbaseCalculo&%24orderby=Data%20asc&%24top=50000&%24skip=0&%24format=json",
+      "linhas": 44218,
+      "indicador": "IPCA"
+    },
+    {
+      "arquivo": "data/raw/focus_pib.json",
+      "url": "https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais?%24filter=Indicador%20eq%20%27PIB%20Total%27%20and%20DataReferencia%20le%20%272026%27%20and%20Data%20ge%20%272000-01-01%27&%24select=Data%2CDataReferencia%2CMediana%2CMedia%2CMinimo%2CMaximo%2CnumeroRespondentes%2CbaseCalculo&%24orderby=Data%20asc&%24top=50000&%24skip=0&%24format=json",
+      "linhas": 35302,
+      "indicador": "PIB Total"
+    },
+    {
+      "arquivo": "data/raw/focus_cambio.json",
+      "url": "https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais?%24filter=Indicador%20eq%20%27C%C3%A2mbio%27%20and%20DataReferencia%20le%20%272026%27%20and%20Data%20ge%20%272000-01-01%27&%24select=Data%2CDataReferencia%2CMediana%2CMedia%2CMinimo%2CMaximo%2CnumeroRespondentes%2CbaseCalculo&%24orderby=Data%20asc&%24top=50000&%24skip=0&%24format=json",
+      "linhas": 34887,
+      "indicador": "Cambio"
+    },
+    {
+      "arquivo": "data/raw/focus_selic.json",
+      "url": "https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais?%24filter=Indicador%20eq%20%27Selic%27%20and%20DataReferencia%20le%20%272026%27%20and%20Data%20ge%20%272000-01-01%27&%24select=Data%2CDataReferencia%2CMediana%2CMedia%2CMinimo%2CMaximo%2CnumeroRespondentes%2CbaseCalculo&%24orderby=Data%20asc&%24top=50000&%24skip=0&%24format=json",
+      "linhas": 34938,
+      "indicador": "Selic"
+    },
+    {
+      "arquivo": "data/raw/sgs_433_ipca_mensal.json",
+      "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados?formato=json&dataInicial=01/01/1999",
+      "linhas": 335,
+      "unidade": "IPCA - variacao mensal (%)"
+    },
+    {
+      "arquivo": "data/raw/sgs_432_selic_meta.json",
+      "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados?formato=json&dataInicial=01/01/1999&dataFinal=31/12/2008 | https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados?formato=json&dataInicial=01/01/2009&dataFinal=31/12/2018 | https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados?formato=json&dataInicial=01/01/2019&dataFinal=31/12/2028",
+      "linhas": 10191,
+      "unidade": "Taxa Selic meta diaria (% a.a.)"
+    },
+    {
+      "arquivo": "data/raw/sgs_1_cambio_dolar.json",
+      "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados?formato=json&dataInicial=01/01/1999&dataFinal=31/12/2008 | https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados?formato=json&dataInicial=01/01/2009&dataFinal=31/12/2018 | https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados?formato=json&dataInicial=01/01/2019&dataFinal=31/12/2028",
+      "linhas": 7028,
+      "unidade": "Taxa de cambio livre - dolar americano (venda) - diaria (R$/US$)"
+    },
+    {
+      "arquivo": "data/raw/sgs_7326_pib_anual.json",
+      "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.7326/dados?formato=json&dataInicial=01/01/1999",
+      "linhas": 27,
+      "unidade": "PIB - taxa de variacao real anual (%)"
+    }
+  ]
+}

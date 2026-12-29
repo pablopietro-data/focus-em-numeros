@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Focus em Números — as projeções do mercado acertam? | Pablo Pietro</title>
+<meta name="description" content="Dashboard com dados abertos do Banco Central: comparação entre a mediana das projeções do Relatório Focus para IPCA, Selic, câmbio e PIB e o resultado efetivo de cada ano, com erro, viés e horizonte.">
+<style>
+  :root {
+    --bg: #080c11;
+    --bg-soft: #0e141b;
+    --card: #111a23;
+    --card-2: #0c141c;
+    --line: #1d2a36;
+    --text: #e8eef5;
+    --muted: #93a2b1;
+    --accent: #f5c451;
+    --neg: #ff7b72;
+    --ipca: #2ee6a8;
+    --selic: #6ea8fe;
+    --cambio: #ffb454;
+    --pib: #c792ea;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(1100px 560px at 18% -12%, #1a1c12 0%, var(--bg) 58%) no-repeat, var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 40px 22px 70px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  header.hero { padding: 18px 0 30px; border-bottom: 1px solid var(--line); }
+  .tag {
+    display: inline-block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--accent); border: 1px solid rgba(245,196,81,.35); background: rgba(245,196,81,.07);
+    padding: 5px 10px; border-radius: 999px; font-weight: 600;
+  }
+  h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.1; margin: 16px 0 10px; letter-spacing: -.02em; }
+  h1 span { color: var(--accent); }
+  .sub { color: var(--muted); font-size: 17px; max-width: 800px; margin: 0 0 18px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 22px; color: var(--muted); font-size: 13px; }
+  .meta b { color: var(--text); font-weight: 600; }
+  h2 { font-size: 22px; margin: 0 0 4px; letter-spacing: -.01em; }
+  h2 .num { color: var(--accent); font-variant-numeric: tabular-nums; margin-right: 8px; }
+  .sec { margin-top: 46px; }
+  .sec p.lead { color: var(--muted); margin: 0 0 18px; max-width: 840px; font-size: 15px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 26px; }
+  .kpi {
+    background: linear-gradient(160deg, var(--card) 0%, var(--card-2) 100%);
+    border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 14px;
+  }
+  .kpi .label { color: var(--muted); font-size: 12.5px; min-height: 34px; }
+  .kpi .valor { font-size: 27px; font-weight: 700; letter-spacing: -.02em; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+  .kpi .det { color: var(--muted); font-size: 12px; }
+  .kpi.destaque .valor { color: var(--accent); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px 16px 12px; min-width: 0;
+  }
+  .card h3 { font-size: 14.5px; margin: 2px 0 2px; font-weight: 650; }
+  .card .hint { color: var(--muted); font-size: 12px; margin: 0 0 8px; }
+  .chart-box { position: relative; height: 300px; }
+  .chart-box.tall { height: 330px; }
+  .nota { color: var(--muted); font-size: 12px; margin: 8px 2px 4px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px; }
+  .tabs button {
+    background: var(--card-2); color: var(--muted); border: 1px solid var(--line);
+    padding: 7px 13px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .tabs button .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .tabs button.on { color: #1c1708; background: var(--accent); border-color: var(--accent); font-weight: 650; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  tbody tr:hover { background: rgba(255,255,255,.025); }
+  .pos { color: var(--accent); }
+  .negv { color: var(--neg); }
+  .tablewrap { overflow-x: auto; }
+  .metodo { display: grid; grid-template-columns: 1.15fr .85fr; gap: 18px; }
+  @media (max-width: 900px) { .metodo { grid-template-columns: 1fr; } }
+  .metodo ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 13.5px; }
+  .metodo li { margin-bottom: 7px; }
+  .metodo b { color: var(--text); }
+  .fontes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .fontes a {
+    font-size: 12.5px; border: 1px solid var(--line); background: var(--card-2);
+    padding: 6px 10px; border-radius: 8px; color: var(--text);
+  }
+  footer { margin-top: 52px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  footer p { margin: 4px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="tag">Dados abertos do Banco Central</span>
+    <h1>Focus em Números<span>.</span></h1>
+    <p class="sub">O Relatório Focus registra toda semana a mediana das projeções de instituições financeiras para IPCA, Selic, câmbio e PIB. Este painel compara essa mediana com o resultado que de fato aconteceu em cada ano, mede o erro e mostra como ele muda conforme a data em que a projeção foi feita.</p>
+    <div class="meta">
+      <span><b>26 anos</b> 2000 a 2025</span>
+      <span><b>4 indicadores</b> IPCA · Selic · câmbio · PIB</span>
+      <span><b>Fonte</b> BCB — Focus (API Olinda) e SGS</span>
+      <span><b>Coleta</b> <span id="coleta"></span></span>
+    </div>
+  </header>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="sec">
+    <h2><span class="num">01</span>Erro por horizonte</h2>
+    <p class="lead">Cada ponto usa todas as pesquisas do Focus feitas para um ano, agrupadas pela distância até 31 de dezembro. A 12 meses do fim do ano, a projeção é a de janeiro; a 1 mês, é a de novembro. O erro absoluto médio (MAE) mede o tamanho do erro, sem olhar o sinal. O viés é a média do erro com sinal: positivo quer dizer projeção acima do realizado.</p>
+    <div class="tabs" id="tabs-horizonte"></div>
+    <div class="grid2">
+      <div class="card">
+        <h3>Erro absoluto médio</h3>
+        <p class="hint" id="hint-mae">quanto o Focus erra, em média, em cada horizonte</p>
+        <div class="chart-box tall"><canvas id="c-mae"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Viés médio</h3>
+        <p class="hint">acima de zero: projeção acima do realizado; abaixo: projeção abaixo</p>
+        <div class="chart-box tall"><canvas id="c-vies"></canvas></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Resumo por horizonte</h3>
+      <p class="hint">mesma base do gráfico, em números</p>
+      <div class="tablewrap"><table id="tab-horizonte"></table></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2><span class="num">02</span>Projetado x realizado</h2>
+    <p class="lead">Cada ponto é um ano: no eixo horizontal, o resultado efetivo; no vertical, a projeção feita no início daquele ano. Pontos sobre a linha tracejada seriam acertos exatos. Pontos acima da linha são anos em que o mercado projetou mais do que aconteceu; abaixo, menos.</p>
+    <div class="tabs" id="tabs-disp"></div>
+    <div class="grid2">
+      <div class="card">
+        <h3 id="titulo-disp">Projeção de início de ano</h3>
+        <p class="hint" id="hint-disp"></p>
+        <div class="chart-box tall"><canvas id="c-disp"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>O que os números mostram</h3>
+        <p class="hint">frases calculadas a partir da mesma base</p>
+        <ul class="dest" id="lista-disp" style="list-style:none;padding:0;margin:0;display:grid;gap:10px"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2><span class="num">03</span>Erro ano a ano</h2>
+    <p class="lead">O erro de cada ano, na projeção de início de ano. Barras na cor do indicador significam projeção acima do realizado; em vermelho, projeção abaixo. A média de 26 anos esconde anos de erro grande, e é isso que este gráfico mostra.</p>
+    <div class="tabs" id="tabs-ano"></div>
+    <div class="card">
+      <h3 id="titulo-ano">Erro da projeção de início de ano</h3>
+      <p class="hint" id="hint-ano"></p>
+      <div class="chart-box tall"><canvas id="c-ano"></canvas></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>Tabela ano a ano</h3>
+      <p class="hint">projeção no início do ano, três meses antes do fim, resultado efetivo e os dois erros</p>
+      <div class="tablewrap"><table id="tab-ano"></table></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2><span class="num">04</span>2026 em andamento</h2>
+    <p class="lead">O ano corrente fica fora das métricas de erro porque ainda não fechou. O gráfico mostra como a mediana do Focus para 2026 se moveu desde janeiro de 2025 e, na linha tracejada, o dado mais recente de cada indicador.</p>
+    <div class="tabs" id="tabs-2026"></div>
+    <div class="grid2">
+      <div class="card">
+        <h3 id="titulo-2026">Projeção para 2026</h3>
+        <p class="hint" id="hint-2026"></p>
+        <div class="chart-box tall"><canvas id="c-2026"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Situação em <span id="data-coleta-2"></span></h3>
+        <div class="tablewrap"><table id="tab-2026"></table></div>
+        <p class="nota" id="nota-2026"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2><span class="num">05</span>Método e limitações</h2>
+    <div class="metodo">
+      <div class="card">
+        <h3>Como a comparação foi feita</h3>
+        <ul>
+          <li><b>Projeção:</b> mediana dos respondentes do Focus para o ano de referência, série <i>ExpectativasMercadoAnuais</i> da API Olinda do BCB.</li>
+          <li><b>Realizado:</b> IPCA pela composição das variações mensais (SGS 433); Selic pelo último valor do ano da meta (SGS 432); câmbio pelo último valor do ano do dólar comercial de venda (SGS 1); PIB pela taxa anual publicada (SGS 7326, IBGE).</li>
+          <li><b>Horizonte:</b> meses entre a data da pesquisa e 31/12 do ano de referência, arredondados. As métricas usam pesquisas feitas a partir de janeiro do ano anterior.</li>
+          <li><b>Início do ano:</b> última pesquisa de janeiro. <b>Três meses antes:</b> última pesquisa até 30/09. <b>Véspera:</b> última pesquisa de dezembro.</li>
+          <li><b>Erro:</b> projeção menos realizado. <b>MAE:</b> média do erro absoluto. <b>RMSE:</b> raiz da média dos erros ao quadrado. <b>Viés:</b> média do erro com sinal.</li>
+          <li><b>Amostra:</b> 26 anos (2000 a 2025) e 4 indicadores; 2026 aparece apenas na seção 04.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>O que estes números não dizem</h3>
+        <ul>
+          <li>O Focus é a mediana de expectativas de instituições financeiras, não uma previsão oficial do Banco Central.</li>
+          <li>O PIB realizado é o valor publicado na série do BCB na data da coleta, sujeito a revisões do IBGE; anos antigos carregam a revisão mais recente.</li>
+          <li>A mediana pode mudar ao longo do dia da pesquisa; usa-se a última pesquisa disponível até a data de corte.</li>
+          <li>Anos com erro muito grande puxam a média. Por isso o painel mostra também a mediana do erro absoluto e o erro ano a ano.</li>
+          <li>2026 não entra nas métricas: o IPCA vai até novembro, câmbio e Selic usam o último dado disponível e o PIB do ano ainda não foi divulgado.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="fontes">
+      <a href="https://olinda.bcb.gov.br/olinda/servico/Expectativas/versao/v1/odata/ExpectativasMercadoAnuais" target="_blank" rel="noopener">API Focus (Olinda)</a>
+      <a href="https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados?formato=json" target="_blank" rel="noopener">SGS 433 — IPCA</a>
+      <a href="https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados?formato=json" target="_blank" rel="noopener">SGS 432 — Selic</a>
+      <a href="https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados?formato=json" target="_blank" rel="noopener">SGS 1 — câmbio</a>
+      <a href="https://api.bcb.gov.br/dados/serie/bcdata.sgs.7326/dados?formato=json" target="_blank" rel="noopener">SGS 7326 — PIB</a>
+      <a href="data/processado/erro_por_ano.csv">CSV — erro por ano</a>
+      <a href="data/processado/metricas_horizonte.csv">CSV — métricas por horizonte</a>
+    </div>
+  </section>
+
+  <footer>
+    <p><b>Focus em Números</b> — dados abertos do Banco Central do Brasil. Código, dados brutos e scripts em <a href="https://github.com/pablopietro-data/focus-em-numeros">github.com/pablopietro-data/focus-em-numeros</a>.</p>
+    <p>Pablo Pietro — analista de dados. <a href="https://github.com/pablopietro-data">github.com/pablopietro-data</a></p>
+  </footer>
+</div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script src="assets/chart.umd.min.js"></script>
+<script>
+(function () {
+  var D = JSON.parse(document.getElementById('data').textContent);
+  var ORDEM = ['IPCA', 'Selic', 'Câmbio', 'PIB'];
+  var CORES = D.cores;
+  var UNID = D.meta.unidades;
+
+  var nf2 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  var nf0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
+
+  function num(v) { return v === null || v === undefined || isNaN(v) ? '—' : nf2.format(v); }
+  function valor(v, ind) {
+    if (v === null || v === undefined) return '—';
+    return UNID[ind] === 'R$/US$' ? 'R$ ' + num(v) : num(v) + '%';
+  }
+  function erro(v, ind) {
+    if (v === null || v === undefined) return '—';
+    var s = (v > 0 ? '+' : v < 0 ? '−' : '') + num(Math.abs(v));
+    return UNID[ind] === 'R$/US$' ? (v < 0 ? '−' : v > 0 ? '+' : '') + 'R$ ' + num(Math.abs(v)) : s + ' p.p.';
+  }
+  function erroCurto(v, ind) {
+    if (v === null || v === undefined) return '—';
+    var s = (v > 0 ? '+' : v < 0 ? '−' : '') + num(Math.abs(v));
+    return UNID[ind] === 'R$/US$' ? (v < 0 ? '−' : v > 0 ? '+' : '') + 'R$ ' + num(Math.abs(v)) : s;
+  }
+  function dataBR(iso) {
+    if (!iso) return '';
+    var p = iso.split('-');
+    return p[2] + '/' + p[1] + '/' + p[0];
+  }
+  function dataCurta(iso) {
+    var p = iso.split('-');
+    return p[2] + '/' + p[1] + '/' + p[0].slice(2);
+  }
+  function unidLabel(ind) { return UNID[ind] === 'R$/US$' ? 'R$/US$' : 'p.p.'; }
+
+  document.getElementById('coleta').textContent = dataBR(D.meta.coletado_em.slice(0, 10));
+  document.getElementById('data-coleta-2').textContent = dataBR(D.meta.coletado_em.slice(0, 10));
+
+  // ---------------------------------------------------------------- KPIs
+  (function kpis() {
+    var box = document.getElementById('kpis');
+    var cards = [];
+    ORDEM.forEach(function (ind) {
+      var r = D.resumo[ind];
+      cards.push({
+        label: ind + ' — erro médio absoluto no início do ano',
+        valor: UNID[ind] === 'R$/US$' ? 'R$ ' + num(r.mae_inicio) : num(r.mae_inicio) + ' p.p.',
+        det: 'mediana do erro absoluto: ' + (UNID[ind] === 'R$/US$' ? 'R$ ' : '') + num(r.mediana_abs_inicio) + ' ' + unidLabel(ind) + ' · ' + r.anos + ' anos'
+      });
+    });
+    var ipca = D.resumo.IPCA;
+    cards.push({
+      label: 'IPCA — anos em que a projeção ficou abaixo do realizado',
+      valor: ipca.anos_abaixo + ' de ' + ipca.anos,
+      det: 'viés médio de ' + erro(ipca.vies_inicio, 'IPCA') + ' no início do ano'
+    });
+    var e26 = D.evolucao2026.IPCA;
+    cards.push({
+      label: '2026 em andamento — Focus projeta para o IPCA',
+      valor: num(e26.proj[e26.proj.length - 1]) + '%',
+      det: 'acumulado jan–nov: ' + num(e26.realizado_parcial) + '% · ano não encerrado',
+      destaque: true
+    });
+    box.innerHTML = cards.map(function (c) {
+      return '<div class="kpi' + (c.destaque ? ' destaque' : '') + '">' +
+        '<div class="label">' + c.label + '</div>' +
+        '<div class="valor">' + c.valor + '</div>' +
+        '<div class="det">' + c.det + '</div></div>';
+    }).join('');
+  })();
+
+  // ---------------------------------------------------------------- tabs
+  function tabs(id, aoTrocar) {
+    var el = document.getElementById(id);
+    el.innerHTML = ORDEM.map(function (ind, i) {
+      return '<button data-ind="' + ind + '" class="' + (i === 0 ? 'on' : '') + '">' +
+        '<span class="dot" style="background:' + CORES[ind] + '"></span>' + ind + '</button>';
+    }).join('');
+    el.addEventListener('click', function (ev) {
+      var b = ev.target.closest('button');
+      if (!b) return;
+      Array.prototype.forEach.call(el.querySelectorAll('button'), function (o) { o.classList.remove('on'); });
+      b.classList.add('on');
+      aoTrocar(b.getAttribute('data-ind'));
+    });
+  }
+
+  Chart.defaults.color = '#93a2b1';
+  Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
+  Chart.defaults.font.size = 11;
+  var grid = { color: 'rgba(29,42,54,.9)' };
+  var tooltip = {
+    backgroundColor: '#0c141c', borderColor: '#1d2a36', borderWidth: 1,
+    titleColor: '#e8eef5', bodyColor: '#93a2b1', padding: 10, displayColors: false
+  };
+
+  function baseScales(extra) {
+    return Object.assign({
+      x: { grid: grid, ticks: { maxRotation: 0, autoSkip: true } },
+      y: { grid: grid, ticks: { callback: function (v) { return Math.abs(v) < 0.005 ? '0' : num(v); } } }
+    }, extra || {});
+  }
+
+  // ---------------------------------------------------------------- 01 horizonte
+  var maeChart, viesChart;
+  function dadosHorizonte(ind) {
+    return D.horizonte[ind].filter(function (p) { return p.meses >= 0 && p.meses <= 12; })
+      .sort(function (a, b) { return b.meses - a.meses; });
+  }
+  function pintaHorizonte(ind) {
+    var d = dadosHorizonte(ind);
+    var labels = d.map(function (p) { return p.meses + 'm'; });
+    var cor = CORES[ind];
+    var dadosMae = d.map(function (p) { return p.mae; });
+    var dadosVies = d.map(function (p) { return p.vies; });
+
+    document.getElementById('hint-mae').textContent =
+      'erro absoluto médio do Focus para ' + ind + ', em ' + unidLabel(ind) + ', por meses antes do fim do ano';
+
+    var cfgMae = {
+      type: 'line',
+      data: { labels: labels, datasets: [{
+        label: 'erro absoluto médio', data: dadosMae, borderColor: cor,
+        backgroundColor: cor + '22', fill: true, tension: .25, borderWidth: 2.4,
+        pointRadius: 2.6, pointBackgroundColor: cor
+      }] },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: Object.assign({}, tooltip, {
+          callbacks: { label: function (c) {
+            var p = d[c.dataIndex];
+            return ' MAE ' + erroCurto(p.mae, ind) + ' ' + unidLabel(ind) + ' · ' + p.n + ' observações';
+          } }
+        }) },
+        scales: baseScales({ y: { beginAtZero: true, grid: grid,
+          ticks: { callback: function (v) { return Math.abs(v) < 0.005 ? '0' : num(v); } } } })
+      }
+    };
+    var cfgVies = {
+      type: 'line',
+      data: { labels: labels, datasets: [{
+        label: 'viés médio', data: dadosVies, borderColor: cor,
+        backgroundColor: cor + '18', fill: { target: 0, above: cor + '18', below: '#ff7b7222' },
+        tension: .25, borderWidth: 2.2, borderDash: [5, 4], pointRadius: 2.2,
+        pointBackgroundColor: cor
+      }] },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: Object.assign({}, tooltip, {
+          callbacks: { label: function (c) {
+            var p = d[c.dataIndex];
+            return ' viés ' + erroCurto(p.vies, ind) + ' ' + unidLabel(ind);
+          } }
+        }) },
+        scales: baseScales()
+      }
+    };
+    if (!maeChart) { maeChart = new Chart(document.getElementById('c-mae'), cfgMae); }
+    else { maeChart.data = cfgMae.data; maeChart.options = cfgMae.options; maeChart.update(); }
+    if (!viesChart) { viesChart = new Chart(document.getElementById('c-vies'), cfgVies); }
+    else { viesChart.data = cfgVies.data; viesChart.options = cfgVies.options; viesChart.update(); }
+
+    // tabela
+    var linhas = [12, 9, 6, 3, 1, 0].map(function (m) {
+      var p = d.filter(function (x) { return x.meses === m; })[0];
+      if (!p) return '';
+      return '<tr><td>' + (m === 0 ? 'dezembro' : m + ' meses') + '</td>' +
+        '<td>' + num(p.mae) + '</td><td>' + erroCurto(p.vies, ind) + '</td>' +
+        '<td>' + num(p.rmse) + '</td><td>' + p.n + '</td></tr>';
+    }).join('');
+    document.getElementById('tab-horizonte').innerHTML =
+      '<thead><tr><th>Horizonte</th><th>MAE (' + unidLabel(ind) + ')</th><th>Viés (' + unidLabel(ind) + ')</th><th>RMSE (' + unidLabel(ind) + ')</th><th>Observações</th></tr></thead><tbody>' + linhas + '</tbody>';
+  }
+  tabs('tabs-horizonte', pintaHorizonte);
+  pintaHorizonte('IPCA');
+
+  // ---------------------------------------------------------------- 02 dispersao
+  var dispChart;
+  function pintaDisp(ind) {
+    var d = D.dispersao[ind].slice().sort(function (a, b) { return a.ano - b.ano; });
+    var xs = d.map(function (p) { return p.real; }).concat(d.map(function (p) { return p.proj; }));
+    var lo = Math.min.apply(null, xs), hi = Math.max.apply(null, xs);
+    var pad = (hi - lo) * .08 || 1;
+    var cor = CORES[ind];
+    document.getElementById('titulo-disp').textContent = ind + ' — projeção de início de ano x resultado efetivo';
+    document.getElementById('hint-disp').textContent =
+      'cada ponto é um ano entre ' + D.meta.primeiro_ano + ' e ' + D.meta.ultimo_ano_metricas + '; eixos em ' + (UNID[ind] === 'R$/US$' ? 'R$/US$' : '%');
+
+    var cfg = {
+      type: 'scatter',
+      data: { datasets: [
+        { label: 'anos', data: d.map(function (p) { return { x: p.real, y: p.proj, ano: p.ano }; }),
+          backgroundColor: cor + 'dd', pointRadius: 5, pointHoverRadius: 7 },
+        { label: 'projeção = realizado', data: [{ x: lo - pad, y: lo - pad }, { x: hi + pad, y: hi + pad }],
+          borderColor: '#93a2b1', borderDash: [5, 4], borderWidth: 1, pointRadius: 0, showLine: true, fill: false }
+      ] },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: Object.assign({}, tooltip, {
+            callbacks: {
+              title: function (itens) { return itens[0].raw.ano ? String(itens[0].raw.ano) : ''; },
+              label: function (c) {
+                if (!c.raw.ano) return '';
+                var p = d.filter(function (x) { return x.ano === c.raw.ano; })[0];
+                return [' projeção: ' + valor(p.proj, ind), ' realizado: ' + valor(p.real, ind), ' erro: ' + erro(p.erro, ind)];
+              }
+            }
+          })
+        },
+        scales: {
+          x: { grid: grid, title: { display: true, text: 'realizado', color: '#93a2b1' },
+               ticks: { callback: function (v) { return num(v); } } },
+          y: { grid: grid, title: { display: true, text: 'projeção no início do ano', color: '#93a2b1' },
+               ticks: { callback: function (v) { return num(v); } } }
+        }
+      }
+    };
+    if (!dispChart) { dispChart = new Chart(document.getElementById('c-disp'), cfg); }
+    else { dispChart.data = cfg.data; dispChart.options = cfg.options; dispChart.update(); }
+
+    // frases calculadas
+    var r = D.resumo[ind];
+    var maxp = d.reduce(function (a, b) { return Math.abs(b.erro) > Math.abs(a.erro) ? b : a; }, d[0]);
+    var minp = d.reduce(function (a, b) { return Math.abs(b.erro) < Math.abs(a.erro) ? b : a; }, d[0]);
+    var itens = [
+      ['Erro absoluto médio de ' + (UNID[ind] === 'R$/US$' ? 'R$ ' : '') + num(r.mae_inicio) + ' ' + unidLabel(ind),
+       'média de ' + r.anos + ' anos; mediana do erro absoluto de ' + (UNID[ind] === 'R$/US$' ? 'R$ ' : '') + num(r.mediana_abs_inicio) + ' ' + unidLabel(ind) + '.'],
+      ['Maior erro: ' + maxp.ano + ', ' + erroCurto(maxp.erro, ind) + ' ' + unidLabel(ind),
+       'projeção de ' + valor(maxp.proj, ind) + ' para um resultado de ' + valor(maxp.real, ind) + '.'],
+      ['Menor erro: ' + minp.ano + ', ' + erroCurto(minp.erro, ind) + ' ' + unidLabel(ind),
+       'projeção de ' + valor(minp.proj, ind) + ' para um resultado de ' + valor(minp.real, ind) + '.'],
+      ['Projeção abaixo do realizado em ' + r.anos_abaixo + ' de ' + r.anos + ' anos',
+       'acima em ' + r.anos_acima + '. Viés médio de ' + erroCurto(r.vies_inicio, ind) + ' ' + unidLabel(ind) + '.']
+    ];
+    document.getElementById('lista-disp').innerHTML = itens.map(function (i) {
+      return '<li style="background:#0c141c;border:1px solid #1d2a36;border-left:3px solid ' + cor + ';border-radius:10px;padding:11px 13px">' +
+        '<strong style="display:block;font-size:13.5px;margin-bottom:3px">' + i[0] + '</strong>' +
+        '<span style="color:#93a2b1;font-size:12.5px">' + i[1] + '</span></li>';
+    }).join('');
+  }
+  tabs('tabs-disp', pintaDisp);
+  pintaDisp('IPCA');
+
+  // ---------------------------------------------------------------- 03 erro por ano
+  var anoChart;
+  function pintaAno(ind) {
+    var d = D.anual[ind].slice().sort(function (a, b) { return a.ano - b.ano; });
+    var cor = CORES[ind];
+    document.getElementById('titulo-ano').textContent = ind + ' — erro da projeção de início de ano';
+    document.getElementById('hint-ano').textContent = 'projeção menos realizado, em ' + unidLabel(ind) + ', ano a ano';
+    var cfg = {
+      type: 'bar',
+      data: { labels: d.map(function (p) { return p.ano; }), datasets: [{
+        data: d.map(function (p) { return p.erro_inicio; }),
+        backgroundColor: d.map(function (p) { return p.erro_inicio >= 0 ? cor : '#ff7b72'; }),
+        borderRadius: 2
+      }] },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: Object.assign({}, tooltip, {
+          callbacks: {
+            title: function (itens) { return String(itens[0].label); },
+            label: function (c) {
+              var p = d[c.dataIndex];
+              return [' projeção: ' + valor(p.inicio, ind), ' realizado: ' + valor(p.realizado, ind), ' erro: ' + erro(p.erro_inicio, ind)];
+            }
+          }
+        }) },
+        scales: baseScales({ x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true } } })
+      }
+    };
+    if (!anoChart) { anoChart = new Chart(document.getElementById('c-ano'), cfg); }
+    else { anoChart.data = cfg.data; anoChart.options = cfg.options; anoChart.update(); }
+
+    var linhas = d.slice().reverse().map(function (p) {
+      var c1 = p.erro_inicio >= 0 ? 'pos' : 'negv';
+      var c2 = (p.erro_3m === null || p.erro_3m >= 0) ? 'pos' : 'negv';
+      return '<tr><td>' + p.ano + '</td><td>' + valor(p.inicio, ind) + '</td><td>' + valor(p.tres_meses, ind) + '</td>' +
+        '<td>' + valor(p.realizado, ind) + '</td>' +
+        '<td class="' + c1 + '">' + erro(p.erro_inicio, ind) + '</td>' +
+        '<td class="' + c2 + '">' + erro(p.erro_3m, ind) + '</td></tr>';
+    }).join('');
+    document.getElementById('tab-ano').innerHTML =
+      '<thead><tr><th>Ano</th><th>Início do ano</th><th>3 meses antes</th><th>Realizado</th><th>Erro (início)</th><th>Erro (3 meses)</th></tr></thead><tbody>' + linhas + '</tbody>';
+  }
+  tabs('tabs-ano', pintaAno);
+  pintaAno('IPCA');
+
+  // ---------------------------------------------------------------- 04 2026
+  var chart2026;
+  function pinta2026(ind) {
+    var e = D.evolucao2026[ind];
+    var cor = CORES[ind];
+    document.getElementById('titulo-2026').textContent = ind + ' — projeção para 2026 ao longo do tempo';
+    document.getElementById('hint-2026').textContent = 'mediana do Focus para o ano de 2026 em cada pesquisa desde jan/2025';
+    var datasets = [{
+      label: 'mediana Focus 2026', data: e.proj, borderColor: cor, backgroundColor: cor + '18',
+      fill: true, borderWidth: 2.2, pointRadius: 0, tension: .2
+    }];
+    if (e.realizado_parcial !== null && e.realizado_parcial !== undefined) {
+      datasets.push({
+        label: 'realizado / último dado', data: e.proj.map(function () { return e.realizado_parcial; }),
+        borderColor: '#e8eef5', borderDash: [5, 4], borderWidth: 1.1, pointRadius: 0, fill: false
+      });
+    }
+    var cfg = {
+      type: 'line',
+      data: { labels: e.datas.map(dataCurta), datasets: datasets },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { display: true, labels: { boxWidth: 10, boxHeight: 2, color: '#93a2b1', font: { size: 10 } } },
+          tooltip: Object.assign({}, tooltip, {
+            callbacks: { label: function (c) { return ' ' + c.dataset.label + ': ' + valor(c.parsed.y, ind); } }
+          })
+        },
+        scales: baseScales({ x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 8 } } })
+      }
+    };
+    if (!chart2026) { chart2026 = new Chart(document.getElementById('c-2026'), cfg); }
+    else { chart2026.data = cfg.data; chart2026.options = cfg.options; chart2026.update(); }
+
+    // tabela de situacao
+    var r = D.resumo[ind];
+    var ultima = e.proj[e.proj.length - 1];
+    var linhas = '';
+    linhas += '<tr><td>Projeção atual para 2026</td><td>' + valor(ultima, ind) + '</td></tr>';
+    if (e.realizado_parcial !== null && e.realizado_parcial !== undefined) {
+      var rot = ind === 'IPCA' ? 'IPCA acumulado jan–nov' : 'Último dado do ano';
+      linhas += '<tr><td>' + rot + '</td><td>' + valor(e.realizado_parcial, ind) + '</td></tr>';
+      linhas += '<tr><td>Diferença (projeção − último dado)</td><td class="' + ((ultima - e.realizado_parcial) >= 0 ? 'pos' : 'negv') + '">' + erroCurto(ultima - e.realizado_parcial, ind) + '</td></tr>';
+    } else {
+      linhas += '<tr><td>Realizado</td><td>ainda não divulgado</td></tr>';
+    }
+    linhas += '<tr><td>Erro absoluto médio no início do ano (2000–2025)</td><td>' + (UNID[ind] === 'R$/US$' ? 'R$ ' : '') + num(r.mae_inicio) + ' ' + unidLabel(ind) + '</td></tr>';
+    document.getElementById('tab-2026').innerHTML = '<thead><tr><th>Item</th><th>Valor</th></tr></thead><tbody>' + linhas + '</tbody>';
+
+    var notas = {
+      'IPCA': 'O IPCA de 2026 fecha em dezembro; o acumulado usa os meses de janeiro a novembro.',
+      'Selic': 'A Selic usa o último valor da meta no ano; o ano ainda não encerrou.',
+      'Câmbio': 'O câmbio usa a última cotação disponível do dólar comercial de venda.',
+      'PIB': 'O PIB de 2026 só é divulgado em 2027; por isso não há valor realizado para comparar.'
+    };
+    document.getElementById('nota-2026').textContent = notas[ind];
+  }
+  tabs('tabs-2026', pinta2026);
+  pinta2026('IPCA');
+})();
+</script>
+</body>
+</html>
