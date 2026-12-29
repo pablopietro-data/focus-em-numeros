@@ -249,15 +249,18 @@
     if (v === null || v === undefined) return '—';
     return UNID[ind] === 'R$/US$' ? 'R$ ' + num(v) : num(v) + '%';
   }
+  // |v| < 0.005 arredonda para 0,00: sem sinal, para nao aparecer "-0,00"
   function erro(v, ind) {
     if (v === null || v === undefined) return '—';
-    var s = (v > 0 ? '+' : v < 0 ? '−' : '') + num(Math.abs(v));
-    return UNID[ind] === 'R$/US$' ? (v < 0 ? '−' : v > 0 ? '+' : '') + 'R$ ' + num(Math.abs(v)) : s + ' p.p.';
+    var z = Math.abs(v) < 0.005;
+    var s = (!z && v > 0 ? '+' : !z && v < 0 ? '−' : '') + num(Math.abs(v));
+    return UNID[ind] === 'R$/US$' ? (!z && v < 0 ? '−' : !z && v > 0 ? '+' : '') + 'R$ ' + num(Math.abs(v)) : s + ' p.p.';
   }
   function erroCurto(v, ind) {
     if (v === null || v === undefined) return '—';
-    var s = (v > 0 ? '+' : v < 0 ? '−' : '') + num(Math.abs(v));
-    return UNID[ind] === 'R$/US$' ? (v < 0 ? '−' : v > 0 ? '+' : '') + 'R$ ' + num(Math.abs(v)) : s;
+    var z = Math.abs(v) < 0.005;
+    var s = (!z && v > 0 ? '+' : !z && v < 0 ? '−' : '') + num(Math.abs(v));
+    return UNID[ind] === 'R$/US$' ? (!z && v < 0 ? '−' : !z && v > 0 ? '+' : '') + 'R$ ' + num(Math.abs(v)) : s;
   }
   function dataBR(iso) {
     if (!iso) return '';
@@ -595,11 +598,12 @@
     if (e.realizado_parcial !== null && e.realizado_parcial !== undefined) {
       var rot = ind === 'IPCA' ? 'IPCA acumulado jan–nov' : 'Último dado do ano';
       linhas += '<tr><td>' + rot + '</td><td>' + valor(e.realizado_parcial, ind) + '</td></tr>';
-      linhas += '<tr><td>Diferença (projeção − último dado)</td><td class="' + ((ultima - e.realizado_parcial) >= 0 ? 'pos' : 'negv') + '">' + erroCurto(ultima - e.realizado_parcial, ind) + '</td></tr>';
+      var dif = ultima - e.realizado_parcial;
+      linhas += '<tr><td>Diferença (projeção − último dado)</td><td class="' + (Math.abs(dif) < 0.005 ? '' : dif > 0 ? 'pos' : 'negv') + '">' + erroCurto(dif, ind) + '</td></tr>';
     } else {
       linhas += '<tr><td>Realizado</td><td>ainda não divulgado</td></tr>';
     }
-    linhas += '<tr><td>Erro absoluto médio no início do ano (2000–2025)</td><td>' + (UNID[ind] === 'R$/US$' ? 'R$ ' : '') + num(r.mae_inicio) + ' ' + unidLabel(ind) + '</td></tr>';
+    linhas += '<tr><td>Erro absoluto médio no início do ano (2000–2025)</td><td>' + (UNID[ind] === 'R$/US$' ? 'R$ ' + num(r.mae_inicio) : num(r.mae_inicio) + ' ' + unidLabel(ind)) + '</td></tr>';
     document.getElementById('tab-2026').innerHTML = '<thead><tr><th>Item</th><th>Valor</th></tr></thead><tbody>' + linhas + '</tbody>';
 
     var notas = {
