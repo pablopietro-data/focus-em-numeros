@@ -463,7 +463,7 @@
     var minp = d.reduce(function (a, b) { return Math.abs(b.erro) < Math.abs(a.erro) ? b : a; }, d[0]);
     var itens = [
       ['Erro absoluto médio de ' + (UNID[ind] === 'R$/US$' ? 'R$ ' : '') + num(r.mae_inicio) + ' ' + unidLabel(ind),
-       'média de ' + r.anos + ' anos; mediana do erro absoluto de ' + (UNID[ind] === 'R$/US$' ? 'R$ ' : '') + num(r.mediana_abs_inicio) + ' ' + unidLabel(ind) + '.'],
+       'média de ' + r.anos + ' anos; mediana do erro absoluto de ' + (UNID[ind] === 'R$/US$' ? 'R$ ' + num(r.mediana_abs_inicio) : num(r.mediana_abs_inicio) + ' p.p.') + '.'],
       ['Maior erro: ' + maxp.ano + ', ' + erroCurto(maxp.erro, ind) + ' ' + unidLabel(ind),
        'projeção de ' + valor(maxp.proj, ind) + ' para um resultado de ' + valor(maxp.real, ind) + '.'],
       ['Menor erro: ' + minp.ano + ', ' + erroCurto(minp.erro, ind) + ' ' + unidLabel(ind),
