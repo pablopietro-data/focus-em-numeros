@@ -4,84 +4,83 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Focus em Números — as projeções do mercado acertam? | Pablo Pietro</title>
-<meta name="description" content="Dashboard com dados abertos do Banco Central: comparação entre a mediana das projeções do Relatório Focus para IPCA, Selic, câmbio e PIB e o resultado efetivo de cada ano, com erro, viés e horizonte.">
+<meta name="description" content="Dashboard com dados abertos do Banco Central: comparação entre a mediana das projeções do Boletim Focus para IPCA, Selic, câmbio e PIB e o resultado efetivo de cada ano, com erro, viés e horizonte.">
 <style>
   :root {
-    --bg: #080c11;
-    --bg-soft: #0e141b;
-    --card: #111a23;
-    --card-2: #0c141c;
-    --line: #1d2a36;
-    --text: #e8eef5;
-    --muted: #93a2b1;
-    --accent: #f5c451;
-    --neg: #ff7b72;
-    --ipca: #2ee6a8;
-    --selic: #6ea8fe;
-    --cambio: #ffb454;
-    --pib: #c792ea;
+    --bg: #ffffff;
+    --bg-soft: #fafafa;
+    --card: #ffffff;
+    --card-2: #fafafa;
+    --line: #d9d9d9;
+    --text: #1c1c1c;
+    --muted: #5c5c5c;
+    --accent: #1d4e79;
+    --neg: #a33a32;
+    --ipca: #0f6b52;
+    --selic: #2f5f9e;
+    --cambio: #9a6b12;
+    --pib: #6a4b93;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
   body {
-    background: radial-gradient(1100px 560px at 18% -12%, #1a1c12 0%, var(--bg) 58%) no-repeat, var(--bg);
+    background: var(--bg);
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    line-height: 1.55;
-    -webkit-font-smoothing: antialiased;
+    line-height: 1.6;
+    font-size: 15px;
   }
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 40px 22px 70px; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 40px 24px 64px; }
   a { color: var(--accent); text-decoration: none; }
   a:hover { text-decoration: underline; }
-  header.hero { padding: 18px 0 30px; border-bottom: 1px solid var(--line); }
+  header.hero { padding: 0 0 22px; border-bottom: 1px solid var(--line); }
   .tag {
-    display: inline-block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
-    color: var(--accent); border: 1px solid rgba(245,196,81,.35); background: rgba(245,196,81,.07);
-    padding: 5px 10px; border-radius: 999px; font-weight: 600;
+    display: block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 10px; font-weight: 400;
   }
-  h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.1; margin: 16px 0 10px; letter-spacing: -.02em; }
-  h1 span { color: var(--accent); }
-  .sub { color: var(--muted); font-size: 17px; max-width: 800px; margin: 0 0 18px; }
-  .meta { display: flex; flex-wrap: wrap; gap: 8px 22px; color: var(--muted); font-size: 13px; }
+  h1 { font-size: 31px; line-height: 1.2; margin: 0 0 10px; font-weight: 600; letter-spacing: 0; }
+  h1 span { color: inherit; }
+  .sub { color: var(--muted); font-size: 16px; max-width: 800px; margin: 0 0 16px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 22px; color: var(--muted); font-size: 13px; }
   .meta b { color: var(--text); font-weight: 600; }
-  h2 { font-size: 22px; margin: 0 0 4px; letter-spacing: -.01em; }
-  h2 .num { color: var(--accent); font-variant-numeric: tabular-nums; margin-right: 8px; }
-  .sec { margin-top: 46px; }
-  .sec p.lead { color: var(--muted); margin: 0 0 18px; max-width: 840px; font-size: 15px; }
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 26px; }
+  h2 { font-size: 19px; margin: 0 0 6px; font-weight: 600; letter-spacing: 0; }
+  h2 .num { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; margin-right: 8px; }
+  .sec { margin-top: 44px; }
+  .sec p.lead { color: var(--muted); margin: 0 0 18px; max-width: 840px; font-size: 14.5px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 22px; }
   .kpi {
-    background: linear-gradient(160deg, var(--card) 0%, var(--card-2) 100%);
-    border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 14px;
+    background: var(--card-2);
+    border: 1px solid var(--line); border-radius: 0; padding: 12px 14px;
   }
-  .kpi .label { color: var(--muted); font-size: 12.5px; min-height: 34px; }
-  .kpi .valor { font-size: 27px; font-weight: 700; letter-spacing: -.02em; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+  .kpi .label { color: var(--muted); font-size: 12.5px; min-height: 32px; }
+  .kpi .valor { font-size: 21px; font-weight: 600; letter-spacing: 0; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
   .kpi .det { color: var(--muted); font-size: 12px; }
-  .kpi.destaque .valor { color: var(--accent); }
+  .kpi.destaque .valor { color: inherit; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
   .card {
-    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
-    padding: 16px 16px 12px; min-width: 0;
+    background: var(--card); border: 1px solid var(--line); border-radius: 0;
+    padding: 14px 16px 10px; min-width: 0;
   }
-  .card h3 { font-size: 14.5px; margin: 2px 0 2px; font-weight: 650; }
+  .card h3 { font-size: 14.5px; margin: 0 0 2px; font-weight: 600; }
   .card .hint { color: var(--muted); font-size: 12px; margin: 0 0 8px; }
   .chart-box { position: relative; height: 300px; }
   .chart-box.tall { height: 330px; }
   .nota { color: var(--muted); font-size: 12px; margin: 8px 2px 4px; }
-  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 14px; }
   .tabs button {
-    background: var(--card-2); color: var(--muted); border: 1px solid var(--line);
-    padding: 7px 13px; border-radius: 999px; font-size: 13px; cursor: pointer; font-family: inherit;
+    background: #ffffff; color: var(--muted); border: 1px solid var(--line);
+    padding: 6px 12px; border-radius: 0; font-size: 13px; cursor: pointer; font-family: inherit;
     display: inline-flex; align-items: center; gap: 7px;
   }
   .tabs button .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-  .tabs button.on { color: #1c1708; background: var(--accent); border-color: var(--accent); font-weight: 650; }
+  .tabs button.on { color: #1c1c1c; background: #ececec; border-color: #b9b9b9; font-weight: 600; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
   th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
   th:first-child, td:first-child { text-align: left; }
-  thead th { color: var(--muted); font-weight: 600; font-size: 12px; }
-  tbody tr:hover { background: rgba(255,255,255,.025); }
-  .pos { color: var(--accent); }
+  thead th { color: var(--muted); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: .03em; }
+  tbody tr:hover { background: #f6f6f6; }
+  .pos { color: var(--text); }
   .negv { color: var(--neg); }
   .tablewrap { overflow-x: auto; }
   .metodo { display: grid; grid-template-columns: 1.15fr .85fr; gap: 18px; }
@@ -92,9 +91,9 @@
   .fontes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .fontes a {
     font-size: 12.5px; border: 1px solid var(--line); background: var(--card-2);
-    padding: 6px 10px; border-radius: 8px; color: var(--text);
+    padding: 5px 9px; border-radius: 0; color: var(--accent);
   }
-  footer { margin-top: 52px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  footer { margin-top: 52px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
   footer p { margin: 4px 0; }
 </style>
 </head>
@@ -104,7 +103,7 @@
   <header class="hero">
     <span class="tag">Dados abertos do Banco Central</span>
     <h1>Focus em Números<span>.</span></h1>
-    <p class="sub">O Relatório Focus registra toda semana a mediana das projeções de instituições financeiras para IPCA, Selic, câmbio e PIB. Este painel compara essa mediana com o resultado que de fato aconteceu em cada ano, mede o erro e mostra como ele muda conforme a data em que a projeção foi feita.</p>
+    <p class="sub">O Boletim Focus registra toda semana a mediana das projeções de instituições financeiras para IPCA, Selic, câmbio e PIB. Este painel compara essa mediana com o resultado que de fato aconteceu em cada ano, mede o erro e mostra como ele muda conforme a data em que a projeção foi feita.</p>
     <div class="meta">
       <span><b>26 anos</b> 2000 a 2025</span>
       <span><b>4 indicadores</b> IPCA · Selic · câmbio · PIB</span>
@@ -340,13 +339,13 @@
     });
   }
 
-  Chart.defaults.color = '#93a2b1';
+  Chart.defaults.color = '#5c5c5c';
   Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif';
   Chart.defaults.font.size = 11;
-  var grid = { color: 'rgba(29,42,54,.9)' };
+  var grid = { color: '#e6e6e6' };
   var tooltip = {
-    backgroundColor: '#0c141c', borderColor: '#1d2a36', borderWidth: 1,
-    titleColor: '#e8eef5', bodyColor: '#93a2b1', padding: 10, displayColors: false
+    backgroundColor: '#ffffff', borderColor: '#cfcfcf', borderWidth: 1,
+    titleColor: '#1c1c1c', bodyColor: '#5c5c5c', padding: 10, displayColors: false
   };
 
   function baseScales(extra) {
@@ -395,7 +394,7 @@
       type: 'line',
       data: { labels: labels, datasets: [{
         label: 'viés médio', data: dadosVies, borderColor: cor,
-        backgroundColor: cor + '18', fill: { target: 0, above: cor + '18', below: '#ff7b7222' },
+        backgroundColor: cor + '18', fill: { target: 0, above: cor + '18', below: '#a33a3222' },
         tension: .25, borderWidth: 2.2, borderDash: [5, 4], pointRadius: 2.2,
         pointBackgroundColor: cor
       }] },
@@ -447,7 +446,7 @@
         { label: 'anos', data: d.map(function (p) { return { x: p.real, y: p.proj, ano: p.ano }; }),
           backgroundColor: cor + 'dd', pointRadius: 5, pointHoverRadius: 7 },
         { label: 'projeção = realizado', data: [{ x: lo - pad, y: lo - pad }, { x: hi + pad, y: hi + pad }],
-          borderColor: '#93a2b1', borderDash: [5, 4], borderWidth: 1, pointRadius: 0, showLine: true, fill: false }
+          borderColor: '#5c5c5c', borderDash: [5, 4], borderWidth: 1, pointRadius: 0, showLine: true, fill: false }
       ] },
       options: {
         responsive: true, maintainAspectRatio: false,
@@ -465,9 +464,9 @@
           })
         },
         scales: {
-          x: { grid: grid, title: { display: true, text: 'realizado', color: '#93a2b1' },
+          x: { grid: grid, title: { display: true, text: 'realizado', color: '#5c5c5c' },
                ticks: { callback: function (v) { return num(v); } } },
-          y: { grid: grid, title: { display: true, text: 'projeção no início do ano', color: '#93a2b1' },
+          y: { grid: grid, title: { display: true, text: 'projeção no início do ano', color: '#5c5c5c' },
                ticks: { callback: function (v) { return num(v); } } }
         }
       }
@@ -492,7 +491,7 @@
     document.getElementById('lista-disp').innerHTML = itens.map(function (i) {
       return '<li style="background:#0c141c;border:1px solid #1d2a36;border-left:3px solid ' + cor + ';border-radius:10px;padding:11px 13px">' +
         '<strong style="display:block;font-size:13.5px;margin-bottom:3px">' + i[0] + '</strong>' +
-        '<span style="color:#93a2b1;font-size:12.5px">' + i[1] + '</span></li>';
+        '<span style="color:#5c5c5c;font-size:12.5px">' + i[1] + '</span></li>';
     }).join('');
   }
   tabs('tabs-disp', pintaDisp);
@@ -509,7 +508,7 @@
       type: 'bar',
       data: { labels: d.map(function (p) { return p.ano; }), datasets: [{
         data: d.map(function (p) { return p.erro_inicio; }),
-        backgroundColor: d.map(function (p) { return p.erro_inicio >= 0 ? cor : '#ff7b72'; }),
+        backgroundColor: d.map(function (p) { return p.erro_inicio >= 0 ? cor : '#a33a32'; }),
         borderRadius: 2
       }] },
       options: {
@@ -557,7 +556,7 @@
     if (e.realizado_parcial !== null && e.realizado_parcial !== undefined) {
       datasets.push({
         label: 'realizado / último dado', data: e.proj.map(function () { return e.realizado_parcial; }),
-        borderColor: '#e8eef5', borderDash: [5, 4], borderWidth: 1.1, pointRadius: 0, fill: false
+        borderColor: '#1c1c1c', borderDash: [5, 4], borderWidth: 1.1, pointRadius: 0, fill: false
       });
     }
     var eixo = eixoTrimestres(e.datas);
@@ -567,7 +566,7 @@
       options: {
         responsive: true, maintainAspectRatio: false,
         plugins: {
-          legend: { display: true, labels: { boxWidth: 10, boxHeight: 2, color: '#93a2b1', font: { size: 10 } } },
+          legend: { display: true, labels: { boxWidth: 10, boxHeight: 2, color: '#5c5c5c', font: { size: 10 } } },
           tooltip: Object.assign({}, tooltip, {
             callbacks: {
               title: function (itens) { return itens.length ? dataBR(e.datas[itens[0].dataIndex]) : ''; },
