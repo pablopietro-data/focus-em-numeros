@@ -1,6 +1,6 @@
 # Focus em Números
 
-As projeções do mercado acertam? O projeto compara a mediana das expectativas do **Relatório Focus** (Banco Central do Brasil) para IPCA, Selic, câmbio e PIB com o resultado efetivo de cada ano, de 2000 a 2025, e mede o erro e o viés por horizonte de projeção.
+As projeções do mercado acertam? O projeto compara a mediana das expectativas do **Boletim Focus** (Banco Central do Brasil) para IPCA, Selic, câmbio e PIB com o resultado efetivo de cada ano, de 2000 a 2025, e mede o erro e o viés por horizonte de projeção.
 
 **Dashboard:** https://pablopietro-data.github.io/focus-em-numeros/
 
