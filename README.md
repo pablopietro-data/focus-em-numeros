@@ -90,3 +90,18 @@ Os números do dashboard têm que bater com os CSV gerados pelo script. Se não 
 ## Autor
 
 Pablo Pietro — analista de dados. [github.com/pablopietro-data](https://github.com/pablopietro-data)
+
+## Checagem visual antes de publicar
+
+Dashboard quebrado no celular passa despercebido: rótulo de eixo amontoado, tabela que estoura a tela, texto cortado. O repositório tem um validador que renderiza o `index.html` no Chrome em várias larguras e falha quando encontra esse tipo de erro.
+
+```bash
+python3 tools/visual_check.py
+python3 tools/visual_check.py --widths 360,390,768,1280,1440 --screenshots out/visual
+python3 tools/visual_check.py --url https://pablopietro-data.github.io/focus-em-numeros/
+```
+
+Ele acusa rolagem lateral, elemento vazando da viewport, texto cortado, rótulo de eixo sobreposto ou maior que a área do gráfico, canvas estreito demais e texto abaixo de 10 px. Sai com código 1 quando encontra erro, então serve de portão em pipeline, e roda no GitHub Actions a cada push (`.github/workflows/visual-check.yml`).
+
+---
+
